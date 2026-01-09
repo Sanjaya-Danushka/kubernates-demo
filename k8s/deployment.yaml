@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubernates-demo-api
+  labels:
+    app: kubernates-demo-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kubernates-demo-api
+  template:
+    metadata:
+      labels:
+        app: kubernates-demo-api
+    spec:
+      containers:
+        - name: kubernates-demo-api
+          image: dsanjaya712/kubernates-demo-api:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /readyz
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 20
